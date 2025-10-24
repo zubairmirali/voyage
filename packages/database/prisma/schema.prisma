@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["fullTextSearch"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SearchType {
+  FLIGHT
+  HOTEL
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  passwordHash  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  savedSearches SavedSearch[]
+  sessions      Session[]
+}
+
+model SavedSearch {
+  id          String     @id @default(cuid())
+  user        User       @relation(fields: [userId], references: [id])
+  userId      String
+  type        SearchType
+  query       Json
+  results     Json?
+  redditTips  Json?
+  createdAt   DateTime   @default(now())
+}
+
+model RedditInsight {
+  id          String       @id @default(cuid())
+  subreddit   String
+  title       String
+  url         String       @unique
+  summary     String
+  score       Int
+  postedAt    DateTime
+  createdAt   DateTime     @default(now())
+}
+
+model RedditSnapshot {
+  id        String         @id @default(cuid())
+  subreddit String
+  payload   Json
+  capturedAt DateTime      @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
